@@ -768,6 +768,7 @@ class MainActivity : ComponentActivity() {
 
     private val timeLapseTick: Runnable = object : Runnable {
         override fun run() {
+            val tick: Runnable = this
             val lapse = timeLapse ?: return
             val capture = imageCapture ?: return
             val s = (SystemClock.elapsedRealtime() - timeLapseStart) / 1000
@@ -781,10 +782,10 @@ class MainActivity : ComponentActivity() {
                     val degrees = image.imageInfo.rotationDegrees
                     image.close()
                     runCatching { lapse.add(bytes, degrees, mirror) }
-                    handler.post { if (timeLapse === lapse) handler.postDelayed(timeLapseTick, 1000) }
+                    handler.post { if (timeLapse === lapse) handler.postDelayed(tick, 1000) }
                 }
                 override fun onError(e: ImageCaptureException) {
-                    handler.post { if (timeLapse === lapse) handler.postDelayed(timeLapseTick, 1000) }
+                    handler.post { if (timeLapse === lapse) handler.postDelayed(tick, 1000) }
                 }
             })
         }
